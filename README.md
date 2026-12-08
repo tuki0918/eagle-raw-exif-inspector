@@ -46,6 +46,25 @@ Preferences are saved locally.
 
 </details>
 
+## Batch tags from metadata fields
+
+Open the plugin from Eagle's plugin panel to get a separate window. It reads the metadata of many images at once. For each field name you list, it adds a `Name:Value` tag.
+
+### Write field names
+
+The list starts as two lines, `Software` and `Source`. Your edits are saved. If you clear the list, it stays empty. **Reset to default** brings back the two lines.
+
+| Rule | Example |
+| --- | --- |
+| Write one field per line. A comma is part of the name, so it does not split the line. | `a,b` is one field named `a,b`. |
+| Matching is case-sensitive. | `Seed` does not match `seed`. |
+| A bare key name matches that key at any depth. | `seed` matches `seed`, `parameters.seed` and `Comment[0].seed`. |
+| A full path, as the inspector shows it, matches the field at that path. Turn on **Show full paths for nested fields** to see the paths. A key whose own name is the same text also matches, because bare keys match at any depth. | `Comment[0].seed`; `a.b` matches both a key named `a.b` and `b` inside `a`. |
+| Array elements match only by full path. | `Comment[0]` |
+| Values over 100 characters, after spaces are collapsed, are not tagged. The result shows under each field how many were skipped. | A long prompt is skipped. |
+
+A field that holds a list of plain values adds one tag per value. Fields that contain nested objects add no tag; write the path of a value inside them instead. `0` and `false` are kept. Blank values are skipped.
+
 ## Installation
 
 Eagle Community: [Plugin page](https://community-en.eagle.cool/plugin/1152a2b2-499f-4d4e-afd2-2554fe44808a)

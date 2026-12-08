@@ -1,0 +1,39 @@
+/* Batch window only. Text colors (muted, warn, danger, ok, accent-text) keep 4.5:1 on every Eagle theme background and on --surface over it. */
+html {
+  /* Before Eagle reports its theme, follow the OS so a dark window does not flash white. */
+  color-scheme: light dark;
+  background-color: Canvas;
+}
+
+[data-theme="light"] {
+  --accent: rgb(37, 99, 235);
+  --accent-text: rgb(29, 78, 216);
+  --warn: rgb(146, 64, 14);
+  --danger: rgb(153, 27, 27);
+  --ok: rgb(22, 101, 52);
+  --border: rgba(44, 47, 50, 0.2);
+  --surface: var(--color-bg-dark);
+  --muted: rgba(44, 47, 50, 0.75);
+}
+
+[data-theme="dark"] {
+  --accent: rgb(37, 99, 235);
+  --accent-text: rgb(147, 197, 253);
+  --warn: rgb(251, 191, 36);
+  --danger: rgb(252, 165, 165);
+  --ok: rgb(74, 222, 128);
+  --border: rgba(248, 249, 251, 0.2);
+  --surface: var(--color-bg-lightgray);
+  --muted: rgba(248, 249, 251, 0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .batch-fade-in {
+    animation: batch-fade-in 120ms ease-out;
+  }
+  @keyframes batch-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+}

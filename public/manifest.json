@@ -17,5 +17,14 @@
         "multiSelect": false
       }
     }
+  },
+  "main": {
+    "url": "batch.html",
+    "width": 560,
+    "height": 560,
+    "minWidth": 420,
+    "minHeight": 420,
+    "resizable": true,
+    "multiple": false
   }
 }

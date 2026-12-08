@@ -1,3 +1,4 @@
+import { eagleThemeBgColors } from "@/components/eagleThemeColors";
 import type { PropsWithChildren } from "react";
 
 export type EagleTheme =
@@ -7,15 +8,6 @@ export type EagleTheme =
   | "DARK"
   | "BLUE"
   | "PURPLE";
-
-const eagleThemeBgColors: Record<EagleTheme, string> = {
-  LIGHT: "rgb(248, 248, 249)",
-  LIGHTGRAY: "rgb(222, 223, 224)",
-  GRAY: "rgb(61, 62, 66)",
-  DARK: "rgb(31, 32, 35)",
-  BLUE: "rgb(23, 29, 53)",
-  PURPLE: "rgb(34, 27, 42)",
-};
 
 const EagleThemeWrapper = ({
   theme,
