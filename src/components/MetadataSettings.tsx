@@ -20,6 +20,7 @@ const settingItems: Array<{
     key: "includeFieldNameInCopy",
     labelKey: "message.includeFieldNameInCopy",
   },
+  { key: "novelaiPromptPanel", labelKey: "message.novelaiPromptPanel" },
 ];
 
 const MetadataSettings = ({ settings, onChange }: MetadataSettingsProps) => (

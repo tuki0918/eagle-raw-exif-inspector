@@ -5,6 +5,7 @@ import {
 } from "@/hooks/useExifDisplaySettings";
 import { useExifFieldPreferences } from "@/hooks/useExifFieldPreferences";
 import { useJsonFormatter } from "@/hooks/useJsonFormatter";
+import { extractNovelAIPromptCaptions } from "@/lib/novelai";
 import { formatFieldName, formatFieldNameShort } from "@/utils/formatFieldName";
 import { renderValue } from "@/utils/renderValue";
 import { useState } from "react";
@@ -15,6 +16,7 @@ import FieldVisibilityTabs, {
   type FieldVisibilityTab,
 } from "./FieldVisibilityTabs";
 import MetadataSettings from "./MetadataSettings";
+import NovelAIPromptPanel from "./NovelAIPromptPanel";
 
 interface ImageExifMetadataProps {
   item: Record<string, unknown> | null;
@@ -162,6 +164,10 @@ const MetadataLevel = ({
 
   const activeEntries =
     activeTab === "visible" ? visibleEntries : hiddenEntries;
+  const novelaiCaptions =
+    activeTab === "visible" && settings.novelaiPromptPanel
+      ? extractNovelAIPromptCaptions(item)
+      : null;
   const emptyMessageKey =
     activeTab === "visible"
       ? "message.noVisibleFields"
@@ -180,6 +186,7 @@ const MetadataLevel = ({
         role="tabpanel"
         aria-labelledby={`${activeTab}-fields-tab`}
       >
+        {novelaiCaptions && <NovelAIPromptPanel captions={novelaiCaptions} />}
         {activeTab === "settings" ? (
           <MetadataSettings settings={settings} onChange={onSettingChange} />
         ) : activeEntries.length > 0 ? (
