@@ -1,3 +1,10 @@
+## [2.3.0] - 2026-12-08
+### Added
+- Added a batch window that adds `Field:Value` tags to the selected items or the whole library, using any metadata field names you enter
+- Added an option to show the NovelAI prompt and character captions at the top, with a base/negative switch and copy buttons
+### Fixed
+- Fixed NovelAI metadata reading hanging forever when image decoding fails
+
 ## [2.2.0] - 2025-11-18
 ### Added
 - Added JSON expansion feature to recursively display JSON objects as nested fields
