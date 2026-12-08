@@ -50,6 +50,8 @@ Preferences are saved locally.
 
 Open the plugin from Eagle's plugin panel to get a separate window. It reads the metadata of many images at once. For each field name you list, it adds a `Name:Value` tag.
 
+![](docs/panel.png)
+
 ### Write field names
 
 The list starts as two lines, `Software` and `Source`. Your edits are saved. If you clear the list, it stays empty. **Reset to default** brings back the two lines.
