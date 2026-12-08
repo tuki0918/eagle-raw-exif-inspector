@@ -30,6 +30,7 @@ const englishMessages: Record<string, string> = {
   favoritesFirst: "Show favorites first",
   showFullFieldPaths: "Show full paths for nested fields",
   includeFieldNameInCopy: "Include field name when copying",
+  novelaiPromptPanel: "Show NovelAI prompt at the top",
   copyFieldValue: "Copy field value",
   showMore: "Show more",
   showLess: "Show less",

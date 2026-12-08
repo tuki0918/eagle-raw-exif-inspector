@@ -126,3 +126,63 @@ export const WithUrl: Story = {
     },
   },
 };
+
+const novelaiComment = {
+  prompt: "dog, cat, halftone background",
+  steps: 23,
+  height: 832,
+  width: 1216,
+  scale: 7,
+  seed: 1071397261,
+  noise_schedule: "karras",
+  legacy_v3_extend: false,
+  reference_strength_multiple: [],
+  extra_passthrough_testing: { prompt: null, r: 0, eta: 1 },
+  v4_prompt: {
+    caption: {
+      base_caption: "dog, cat, halftone background",
+      char_captions: [
+        {
+          char_caption: "dog, ",
+          centers: [{ x: 0.5, y: 0.5 }],
+        },
+        {
+          char_caption: "cat, ",
+          centers: [{ x: 0.3, y: 0.5 }],
+        },
+      ],
+    },
+    use_coords: true,
+    use_order: true,
+  },
+  v4_negative_prompt: {
+    caption: {
+      base_caption: "nsfw, lowres, artistic error, worst quality, bad quality",
+      char_captions: [
+        { char_caption: "lowers, ", centers: [{ x: 0.5, y: 0.5 }] },
+        { char_caption: "lowers, ", centers: [{ x: 0.3, y: 0.5 }] },
+      ],
+    },
+  },
+  sampler: "k_euler_ancestral",
+  model_name: "NovelAI Diffusion V5",
+};
+
+const withNovelAIPromptPanel: Decorator = (Story) => {
+  localStorage.setItem(
+    "exif-display-settings",
+    JSON.stringify({ version: 1, settings: { novelaiPromptPanel: true } }),
+  );
+  return <Story />;
+};
+
+export const NovelAIPromptPanel: Story = {
+  args: {
+    item: {
+      Software: "NovelAI",
+      Source: "NovelAI Diffusion V5 0ADF9AB7",
+      Comment: novelaiComment,
+    },
+  },
+  decorators: [withNovelAIPromptPanel],
+};

@@ -6,6 +6,7 @@ export interface ExifDisplaySettings {
   favoritesFirst: boolean;
   showFullFieldPaths: boolean;
   includeFieldNameInCopy: boolean;
+  novelaiPromptPanel: boolean;
 }
 
 export type ExifDisplaySettingKey = keyof ExifDisplaySettings;
@@ -19,6 +20,7 @@ export const defaultExifDisplaySettings: ExifDisplaySettings = {
   favoritesFirst: true,
   showFullFieldPaths: false,
   includeFieldNameInCopy: false,
+  novelaiPromptPanel: false,
 };
 
 const loadSettings = (): ExifDisplaySettings => {

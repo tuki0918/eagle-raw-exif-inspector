@@ -4,6 +4,71 @@ const STEALTH_PNG_MAGIC = "stealth_pngcomp";
 const RGBA_CHANNELS = 4;
 const ALPHA_CHANNEL_INDEX = 3; // Index of alpha channel in RGBA (R=0, G=1, B=2, A=3)
 
+export interface NovelAICaptionSet {
+  baseCaption: string | null;
+  charCaptions: string[];
+}
+
+export interface NovelAIPromptCaptions {
+  positive: NovelAICaptionSet;
+  negative: NovelAICaptionSet;
+}
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
+
+const emptyCaptionSet: NovelAICaptionSet = {
+  baseCaption: null,
+  charCaptions: [],
+};
+
+// Returns null when `prompt.caption` is not an object (no V4 caption data).
+const readCaptionSet = (prompt: unknown): NovelAICaptionSet | null => {
+  const caption = isRecord(prompt) ? prompt.caption : null;
+  if (!isRecord(caption)) return null;
+
+  return {
+    baseCaption:
+      typeof caption.base_caption === "string" ? caption.base_caption : null,
+    charCaptions: Array.isArray(caption.char_captions)
+      ? caption.char_captions.flatMap((char) =>
+          isRecord(char) && typeof char.char_caption === "string"
+            ? [char.char_caption]
+            : [],
+        )
+      : [],
+  };
+};
+
+/**
+ * Picks `caption` (base_caption / char_captions) out of `v4_prompt` and
+ * `v4_negative_prompt` in NovelAI metadata. Comment may be a parsed object or
+ * a raw JSON string.
+ */
+export function extractNovelAIPromptCaptions(
+  metadata: Record<string, unknown>,
+): NovelAIPromptCaptions | null {
+  if (metadata.Software !== "NovelAI") return null;
+
+  let comment = metadata.Comment;
+  if (typeof comment === "string") {
+    try {
+      comment = JSON.parse(comment);
+    } catch {
+      return null;
+    }
+  }
+  if (!isRecord(comment)) return null;
+
+  const positive = readCaptionSet(comment.v4_prompt);
+  const negative = readCaptionSet(comment.v4_negative_prompt);
+  if (positive === null && negative === null) return null;
+  return {
+    positive: positive ?? emptyCaptionSet,
+    negative: negative ?? emptyCaptionSet,
+  };
+}
+
 function safeParseJson(jsonString: string): unknown {
   try {
     return JSON.parse(jsonString);
