@@ -514,12 +514,12 @@ const BatchFieldTagger = () => {
               <textarea
                 ref={fieldsRef}
                 id="batch-fields"
-                rows={3}
+                rows={8}
                 value={fieldsText}
                 disabled={busy}
                 onChange={(e) => handleFieldsChange(e.target.value)}
                 placeholder={DEFAULT_FIELDS}
-                className="block min-h-[4.5em] w-full resize-y rounded border border-(--border) bg-(--surface) px-2 py-1 font-mono focus-visible:outline-2 focus-visible:outline-(--accent-text) disabled:opacity-60"
+                className="block min-h-[12em] w-full resize-y rounded border border-(--border) bg-(--surface) px-2 py-1 font-mono focus-visible:outline-2 focus-visible:outline-(--accent-text) disabled:opacity-60"
               />
             </div>
 
