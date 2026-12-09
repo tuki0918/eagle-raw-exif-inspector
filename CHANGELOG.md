@@ -1,3 +1,7 @@
+## [2.3.1] - 2026-12-09
+### Changed
+- Batch window field names now match only the field at that exact path. Start a name with `*.` to match it at any depth (for example, `*.seed`); the tag name leaves out `*.`
+
 ## [2.3.0] - 2026-12-08
 ### Added
 - Added a batch window that adds `Field:Value` tags to the selected items or the whole library, using any metadata field names you enter
