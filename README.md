@@ -60,9 +60,10 @@ The list starts as two lines, `Software` and `Source`. Your edits are saved. If 
 | --- | --- |
 | Write one field per line. A comma is part of the name, so it does not split the line. | `a,b` is one field named `a,b`. |
 | Matching is case-sensitive. | `Seed` does not match `seed`. |
-| A bare key name matches that key at any depth. | `seed` matches `seed`, `parameters.seed` and `Comment[0].seed`. |
-| A full path, as the inspector shows it, matches the field at that path. Turn on **Show full paths for nested fields** to see the paths. A key whose own name is the same text also matches, because bare keys match at any depth. | `Comment[0].seed`; `a.b` matches both a key named `a.b` and `b` inside `a`. |
-| Array elements match only by full path. | `Comment[0]` |
+| A name matches only the field at that exact path, as the inspector shows it. Turn on **Show full paths for nested fields** to see the paths. | `seed` matches only the top-level `seed`, not `parameters.seed`. |
+| Start a name with `*.` to match it at any depth. The tag name leaves out `*.`. | `*.seed` matches `seed`, `parameters.seed` and `Comment[0].seed`, and adds `seed:Value` tags. |
+| Array elements match only by their path, not by the index alone. | `Comment[0]` |
+| A key whose name contains dots matches like a path. | `a.b` matches both a key named `a.b` and `b` inside `a`. |
 | Values over 100 characters, after spaces are collapsed, are not tagged. The result shows under each field how many were skipped. | A long prompt is skipped. |
 
 A field that holds a list of plain values adds one tag per value. Fields that contain nested objects add no tag; write the path of a value inside them instead. `0` and `false` are kept. Blank values are skipped.

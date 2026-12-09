@@ -19,9 +19,44 @@ describe("parseFieldNames", () => {
 });
 
 describe("extractFieldValues", () => {
-  it("matches a bare key at any depth", () => {
-    expect(values({ a: { b: { seed: 42 } }, seed: 7 }, "seed")).toEqual({
-      seed: ["42", "7"], // depth-first document order
+  it("matches a name only at that exact path", () => {
+    const metadata = {
+      a: { b: { seed: 42 } },
+      seed: 7,
+      Comment: [{ seed: 1 }],
+    };
+    expect(values(metadata, "seed", "a.b.seed")).toEqual({
+      seed: ["7"],
+      "a.b.seed": ["42"],
+    });
+    expect(values({ parameters: { seed: 3 } }, "seed")).toEqual({});
+  });
+
+  it("matches a *. name at any depth", () => {
+    const metadata = {
+      a: { b: { seed: 42 } },
+      seed: 7,
+      Comment: [{ seed: 1 }],
+    };
+    expect(values(metadata, "*.seed")).toEqual({
+      "*.seed": ["42", "7", "1"], // depth-first document order
+    });
+  });
+
+  it("matches a *. path at any depth, ending at a path boundary", () => {
+    const metadata = {
+      parameters: { seed: 1 },
+      x: { parameters: { seed: 2 } },
+      myparameters: { seed: 3 },
+    };
+    expect(values(metadata, "*.parameters.seed")).toEqual({
+      "*.parameters.seed": ["1", "2"],
+    });
+  });
+
+  it("treats a lone *. as an exact name", () => {
+    expect(values({ "*.": "dog", a: { b: "cat" } }, "*.")).toEqual({
+      "*.": ["dog"],
     });
   });
 
@@ -33,14 +68,13 @@ describe("extractFieldValues", () => {
     });
   });
 
-  it("does not match array indexes as bare keys", () => {
-    expect(values({ list: ["dog"] }, "0")).toEqual({});
+  it("does not match array indexes by their index alone", () => {
+    expect(values({ list: ["dog"] }, "0", "*.0")).toEqual({});
   });
 
-  it("matches numeric object keys as bare keys and by the displayed path", () => {
+  it("matches numeric object keys by the displayed path", () => {
     const metadata = { dog: { "0": "cat" }, bird: ["fish"] };
     expect(values(metadata, "0", "dog[0]", "bird[0]")).toEqual({
-      "0": ["cat"],
       "dog[0]": ["cat"],
       "bird[0]": ["fish"],
     });
@@ -74,8 +108,8 @@ describe("extractFieldValues", () => {
     const metadata = {
       Comment: JSON.stringify({ sampler: "dog", nested: [{ seed: 3 }] }),
     };
-    expect(values(metadata, "sampler", "Comment.nested[0].seed")).toEqual({
-      sampler: ["dog"],
+    expect(values(metadata, "*.sampler", "Comment.nested[0].seed")).toEqual({
+      "*.sampler": ["dog"],
       "Comment.nested[0].seed": ["3"],
     });
   });
@@ -109,9 +143,9 @@ describe("extractFieldValues", () => {
 
   it("dedupes repeated matches", () => {
     expect(
-      values({ seed: 1, a: { seed: 1 }, b: { seed: "1" } }, "seed"),
+      values({ seed: 1, a: { seed: 1 }, b: { seed: "1" } }, "*.seed"),
     ).toEqual({
-      seed: ["1"],
+      "*.seed": ["1"],
     });
   });
 
@@ -134,6 +168,21 @@ describe("buildTags", () => {
     expect(buildTags(valuesByName)).toEqual({
       candidates: [`x:${exact}`, "z:dog"],
       tooLong: new Map([["y", 1]]),
+    });
+  });
+
+  it("drops *. from the tag name but counts long values under the field name", () => {
+    const long = "a".repeat(101);
+    expect(
+      buildTags(
+        new Map([
+          ["*.seed", ["7", long]],
+          ["a.seed", ["7"]],
+        ]),
+      ),
+    ).toEqual({
+      candidates: ["seed:7", "a.seed:7"],
+      tooLong: new Map([["*.seed", 1]]),
     });
   });
 

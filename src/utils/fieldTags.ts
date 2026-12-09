@@ -45,28 +45,52 @@ function valuesOf(value: unknown): string[] {
   return entries.map(primitiveText).filter((text) => text !== null);
 }
 
-/** Child entries, flagged when they are array elements (those match only by path). */
-function childrenOf(value: unknown): [string, unknown, boolean][] {
+function childrenOf(value: unknown): [string, unknown][] {
   const container =
     typeof value === "string" ? parseJsonContainer(value) : value;
   if (container === null || typeof container !== "object") return [];
   if (Array.isArray(container)) {
-    return container.map((child, index) => [String(index), child, true]);
+    return container.map((child, index) => [String(index), child]);
   }
-  return Object.entries(container).map(([key, child]) => [key, child, false]);
+  return Object.entries(container);
+}
+
+const ANY_DEPTH_PREFIX = "*.";
+
+/** The path a `*.` name matches at the end of a displayed path, or null for an exact name. */
+function anyDepthSuffix(name: string): string | null {
+  if (!name.startsWith(ANY_DEPTH_PREFIX)) return null;
+  const suffix = name.slice(ANY_DEPTH_PREFIX.length);
+  return suffix === "" ? null : suffix;
+}
+
+/** The tag name for a field name: `*.seed` tags as `seed`. */
+export function tagNameOf(name: string): string {
+  return anyDepthSuffix(name) ?? name;
 }
 
 /**
- * Finds values for each field name. A name matches a node when it equals the
- * path the inspector displays (e.g. `Comment[0].seed`) or the node's object
- * key at any depth. Matching is exact and case-sensitive.
+ * Finds values for each field name. A name matches the node at exactly that
+ * path, as the inspector displays it with full paths on (e.g. `seed` is only
+ * the top-level key, `Comment[0].seed` the one inside `Comment`). A name
+ * starting with `*.` matches its path at any depth: `*.seed` matches `seed`,
+ * `parameters.seed` and `Comment[0].seed`. Matching is case-sensitive.
  */
 export function extractFieldValues(
   metadata: Record<string, unknown>,
   names: readonly string[],
 ): Map<string, string[]> {
   const found = new Map<string, Set<string>>();
-  const wanted = new Set(names);
+  const exact = new Set(names.filter((name) => anyDepthSuffix(name) === null));
+  const anyDepth = names.flatMap((name) => {
+    const suffix = anyDepthSuffix(name);
+    return suffix === null ? [] : [[name, `.${suffix}`, suffix] as const];
+  });
+  const add = (name: string, value: unknown) => {
+    const values = found.get(name) ?? new Set<string>();
+    for (const text of valuesOf(value)) values.add(text);
+    if (values.size > 0) found.set(name, values);
+  };
   // Objects on the current recursion path; shared (non-cyclic) references are still walked.
   const ancestors = new Set<object>([metadata]);
 
@@ -74,17 +98,14 @@ export function extractFieldValues(
     key: string,
     value: unknown,
     parent: string,
-    isArrayElement: boolean,
     depth: number,
   ) => {
     const displayPath = formatFieldNameFull(key, parent);
-    const matches = [displayPath];
-    if (!isArrayElement) matches.push(key);
-    for (const name of new Set(matches)) {
-      if (!wanted.has(name)) continue;
-      const values = found.get(name) ?? new Set<string>();
-      for (const text of valuesOf(value)) values.add(text);
-      if (values.size > 0) found.set(name, values);
+    if (exact.has(displayPath)) add(displayPath, value);
+    for (const [name, dottedSuffix, suffix] of anyDepth) {
+      if (displayPath === suffix || displayPath.endsWith(dottedSuffix)) {
+        add(name, value);
+      }
     }
 
     if (depth >= MAX_DEPTH) return;
@@ -94,14 +115,14 @@ export function extractFieldValues(
       ancestors.add(value);
     }
     const path = parent ? `${parent}.${key}` : key;
-    for (const [childKey, child, childIsElement] of childrenOf(value)) {
-      visit(childKey, child, path, childIsElement, depth + 1);
+    for (const [childKey, child] of childrenOf(value)) {
+      visit(childKey, child, path, depth + 1);
     }
     if (isObject) ancestors.delete(value);
   };
 
   for (const [key, value] of Object.entries(metadata)) {
-    visit(key, value, "", false, 0);
+    visit(key, value, "", 0);
   }
 
   const result = new Map<string, string[]>();
@@ -112,7 +133,7 @@ export function extractFieldValues(
   return result;
 }
 
-/** `Name:Value` tags; values over the length limit are dropped and counted per name. */
+/** `Name:Value` tags (`*.` dropped from the name); values over the length limit are dropped and counted per field name. */
 export function buildTags(valuesByName: Map<string, string[]>): {
   candidates: string[];
   tooLong: Map<string, number>;
@@ -124,7 +145,7 @@ export function buildTags(valuesByName: Map<string, string[]>): {
       if ([...value].length > MAX_TAG_VALUE_LENGTH) {
         tooLong.set(name, (tooLong.get(name) ?? 0) + 1);
       } else {
-        candidates.add(`${name}:${value}`);
+        candidates.add(`${tagNameOf(name)}:${value}`);
       }
     }
   }
